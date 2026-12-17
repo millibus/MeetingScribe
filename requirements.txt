@@ -1,0 +1,5 @@
+faster-whisper==1.2.1
+scipy==1.18.1
+sherpa-onnx>=1.12,<2
+PyAudioWPatch>=0.2.12.7,<0.3
+python-docx>=1.1,<2

@@ -1,0 +1,4 @@
+# Fast tests: no speech models, recording drivers or cloud service needed.
+python-docx==1.2.0
+numpy==2.5.3
+scipy==1.18.1

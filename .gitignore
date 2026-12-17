@@ -1,0 +1,56 @@
+# Local recordings, transcripts and user preferences
+Meetings/
+recordings/
+settings.json
+meeting.json
+transcript.json
+transcript.txt
+* TRANSCRIPT.txt
+*[Tt][Rr][Aa][Nn][Ss][Cc][Rr][Ii][Pp][Tt].[Tt][Xx][Tt]
+speakers.json
+preview.json
+draft-transcript.jsonl
+.live/
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.docx
+
+# Downloaded models, environments and generated installers
+models/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+work/
+evidence/
+*.exe
+*.dll
+*.pyd
+*.onnx
+*.bin
+*.msix
+*.appx
+*.zip
+*.log
+uninstall-files.nsh
+obsolete-files.nsh
+version.nsh
+
+# Credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+processing-error.json

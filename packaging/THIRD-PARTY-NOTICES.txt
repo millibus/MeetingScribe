@@ -1,0 +1,59 @@
+MeetingScribe includes third-party runtime libraries and pretrained models.
+Copyright and license notices supplied by the installed Python distributions
+are reproduced in the licenses directory. Model files are redistributed unchanged.
+
+Python: https://www.python.org/ (Python Software Foundation license)
+Tcl/Tk: https://www.tcl.tk/ (license terms in licenses)
+PyInstaller bootloader: https://pyinstaller.org/ (GPL with bootloader exception)
+NSIS installer: https://nsis.sourceforge.io/ (zlib/libpng license and bundled notices)
+Microsoft Visual C++ runtime DLLs are not included in this payload. If needed,
+setup obtains the prerequisite directly from Microsoft on the recipient's PC:
+https://aka.ms/vc14/vc_redist.x64.exe, under Microsoft's own setup terms.
+
+TRANSCRIPTION MODEL
+OpenAI Whisper small.en, converted to CTranslate2 by SYSTRAN.
+https://github.com/openai/whisper
+https://huggingface.co/Systran/faster-whisper-small.en
+MIT license; original license reproduced in licenses/Whisper-LICENSE.txt.
+
+SPEAKER SEGMENTATION
+pyannote segmentation 3.0 by CNRS/pyannote, converted to ONNX by sherpa-onnx.
+https://huggingface.co/pyannote/segmentation-3.0
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-segmentation-models
+MIT license; the supplied license is in models/segmentation-LICENSE.
+
+SPEAKER EMBEDDINGS
+NVIDIA NeMo English TitaNet small, converted to ONNX by sherpa-onnx.
+https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/titanet_small
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models
+The publisher states that model use is covered by the NeMo Toolkit license.
+Apache 2.0 license text is reproduced in licenses/NeMo-LICENSE.txt.
+
+CORE LIBRARIES
+faster-whisper: https://github.com/SYSTRAN/faster-whisper
+CTranslate2: https://github.com/OpenNMT/CTranslate2
+sherpa-onnx: https://github.com/k2-fsa/sherpa-onnx
+PyAudioWPatch / PortAudio: https://github.com/s0d3s/PyAudioWPatch
+SciPy (PCM WAV resampling): https://scipy.org/ (BSD and bundled notices)
+PyAV, FFmpeg and video codec DLLs are excluded from this packaged application.
+ONNX Runtime: https://github.com/microsoft/onnxruntime
+NumPy: https://numpy.org/
+python-docx: https://github.com/python-openxml/python-docx
+Additional dependencies and exact versions: licenses/PACKAGE-VERSIONS.txt.
+
+Release workflow compiler: NSIS 3.12 via Chocolatey (nsis.install 3.12.0).
+Source: https://github.com/kichik/nsis/tree/v312
+
+PACKAGING ADAPTATIONS
+The PCM WAV adapter supplies faster-whisper audio helpers without importing PyAV.
+Wheel-renamed Microsoft DLL import-table references are normalized to the
+standard installed runtime names when present in unsigned staged binaries. No native executable code
+or Microsoft binaries are modified. Exact before/after hashes and import names
+are recorded in licenses/NATIVE-RUNTIME-IMPORT-CHANGES.json. Original NumPy
+BSD notices remain included; development environment files are not changed.
+
+The release workflow uses the unmodified PyInstaller 6.22.3 bootloader;
+its GPL terms and Bootloader Exception are in licenses/PyInstaller-COPYING.txt.
+Source: https://github.com/pyinstaller/pyinstaller/tree/v6.22.3
+NSIS compression notices (including LZMA/CPL) are in licenses/NSIS-COPYING.txt.
+NSIS source and download information: https://nsis.sourceforge.io/Download

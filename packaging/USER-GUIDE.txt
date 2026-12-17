@@ -1,0 +1,58 @@
+MEETINGSCRIBE
+Local meeting transcripts for Windows
+
+INSTALL AND PIN
+Run the versioned MeetingScribe installer. Install for your Windows account; no separate
+Python installation, model download, cloud account or API key is required.
+If needed, setup obtains the Visual C++ prerequisite directly from Microsoft;
+this can require internet access and administrator approval.
+Launch from the installer, Start menu or desktop shortcut.
+To pin: while the app is open, right-click its taskbar icon > Pin to taskbar.
+Windows handles this user action; the installer does not force taskbar changes.
+
+RECORD A MEETING
+1. Connect your headset and join your meeting app first (for example, Teams or Zoom).
+2. Click Refresh devices. Select your microphone and the same playback device
+   that the meeting app uses. Meeting audio uses that device's Loopback entry.
+3. Click Save location to choose where recordings and transcripts go.
+   Default: Local AppData/MeetingScribe/Meetings (an unsynced local folder).
+4. Click Start recording. Both meters should respond to the appropriate voice.
+5. With live preview enabled, detected voices appear in SPEAKER NAMES beside the
+   draft. Type names beside Speaker 1, Speaker 2, etc. at any time while recording.
+   Names update the draft and save on this PC. You can also name your own voice.
+   Click Finish & transcribe. Keep the app open while processing locally.
+6. Rename speakers or correct text, then click Show files. Upload <meeting name> TRANSCRIPT.docx
+   or <meeting name> TRANSCRIPT.txt to Copilot yourself. No automatic upload is performed.
+
+YOUR FILES
+Each meeting has its own folder with separate meeting.wav and microphone.wav,
+plus <meeting name> TRANSCRIPT.docx and .txt, transcript.json and meeting.json.
+Windows-unsafe characters are replaced and long filenames shortened. Existing
+exports under old names are retained; transcript.json remains the editable record.
+The Save location choice is remembered in your local application settings.
+Uninstalling removes program files and shortcuts, but keeps meetings and settings.
+If you select a folder synced by OneDrive or another service, that service may
+upload the files independently of MeetingScribe.
+
+IMPORTANT BEHAVIOR
+- The microphone records independently of the meeting app's mute setting. Muting yourself there
+  does not mute the microphone recording in MeetingScribe.
+- The selected output captures all sound played there, including notifications.
+- English transcription runs locally on the CPU. Speaker labels are estimates;
+  the app does not read the meeting app's participant names. Overlap/noise can reduce accuracy.
+- Live matches are provisional. The final pass transfers names using timed voice
+  samples, since final speaker numbers may differ. Conflicts remain unnamed with
+  review warnings. Check the final names before sharing the transcript.
+- Try a short headset recording before relying on it for a full meeting.
+- A disconnected audio device stops recording and retains recorded audio. Reconnect,
+  refresh devices, and start a new recording. Reopen saved meetings to retry processing.
+- Up to three hours per recording, or less at very high sample rates.
+LICENSE, SUPPORT AND UPDATES
+MeetingScribe is available under the MIT License in LICENSE.txt.
+See PRIVACY-NOTICE.txt for information about your files and network use.
+Report ordinary bugs through GitHub using synthetic examples.
+Close the app, verify the checksum of the newer GitHub release installer, and
+run it to update. This unsigned installer may be blocked by organizational policy.
+
+Third-party components and model acknowledgements: THIRD-PARTY-NOTICES.txt
+Detailed license texts and package versions: licenses folder.

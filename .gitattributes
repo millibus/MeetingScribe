@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.ico binary
+*.png binary
+
+# The trusted internal Windows runner workflow stays in the source repository.
+.github/workflows/tests.yml export-ignore
+tools/export_public_repo.py export-ignore
