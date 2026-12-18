@@ -2,9 +2,23 @@
 
 Describe the problem and resulting behavior.
 
-## Validation
+## Acceptance criteria
 
-List relevant tests and any remaining hardware, performance or UI review gaps.
+Record expected outcomes before implementation.
+
+- Positive:
+- Negative:
+- Regression:
+
+## Observed proof
+
+Record the command or observation and outcome for each case.
+
+- Positive:
+- Negative:
+- Regression:
+
+List remaining hardware, performance or UI review gaps.
 
 ## Data and release scope
 
