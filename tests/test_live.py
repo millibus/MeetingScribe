@@ -78,33 +78,26 @@ class LiveTests(unittest.TestCase):
             path = self.make_audio(folder, 12)
             first = read_window(path, 0)
             self.assertEqual(first[3:5], (0, 8))
-            # While still growing (flush=False), 4s trailing speech waits for a full window.
             self.assertIsNone(read_window(path, 8, flush=False))
-            # Once quiescent (flush=True), trailing 4s flushes with 1s lookbehind context.
             tail = read_window(path, 8, flush=True)
             self.assertIsNotNone(tail)
             self.assertEqual((tail[2], tail[3], tail[4], tail[5]), (7.0, 8.0, 12.0, False))
             self.assertEqual(len(tail[1]), 5 * 1000 * 2)
-            # Re-reading after cursor reaches EOF produces nothing.
             self.assertIsNone(read_window(path, tail[4], flush=True))
 
     def test_loopback_zero_silence_gap_preserves_trailing_speech_without_false_skip(self):
         with tempfile.TemporaryDirectory() as folder:
-            # 5s speech, 45s zero-padded loopback silence, then 4s speech (total 54s > MAX_LAG_SECONDS).
             speech = (500).to_bytes(2, 'little', signed=True)
             silence = b'\x00\x00'
             path = self.make_segmented_audio(folder, [(5, speech), (45, silence), (4, speech)])
-            # Tick 1: preserves genuine speech at cursor=0 instead of skipping over it.
             w1 = read_window(path, 0, flush=False)
             self.assertIsNotNone(w1)
             self.assertEqual((w1[3], w1[4], w1[5]), (0.0, 8.0, False))
-            # Tick 2: jumps cleanly across pure zero silence up to 50s without latching skipped.
             w2 = read_window(path, w1[4], flush=False)
             self.assertIsNotNone(w2)
             self.assertFalse(w2[5])
             self.assertEqual(w2[4], 49.0)
-            self.assertEqual(w2[1], bytes(len(w2[1])))  # strictly pure silence -> instant bypass
-            # Tick 3: once remote finishes speaking, quiescent flush captures 50..54s speech.
+            self.assertEqual(w2[1], bytes(len(w2[1])))
             w3 = read_window(path, w2[4], flush=True)
             self.assertIsNotNone(w3)
             self.assertEqual((w3[3], w3[4], w3[5]), (49.0, 54.0, False))
@@ -114,7 +107,6 @@ class LiveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             speech = (500).to_bytes(2, 'little', signed=True)
             silence = b'\x00\x00'
-            # 45s pure zero silence followed by 10s speech (total 55s > MAX_LAG_SECONDS).
             path = self.make_segmented_audio(folder, [(45, silence), (10, speech)])
             window = read_window(path, 0, flush=False)
             self.assertIsNotNone(window)
@@ -179,7 +171,6 @@ class LiveTests(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text())['state'], 'Recovered')
             self.assertEqual(list(Path(folder).glob('*.tmp')), [])
 
-            # Exhausted retries clean up temporary file and propagate PermissionError.
             with patch.object(Path, 'replace', side_effect=PermissionError('permanently locked')), \
                  patch.object(live_transcription.time, 'sleep'):
                 with self.assertRaises(PermissionError):
@@ -217,7 +208,6 @@ class LiveTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn('synthetic model boom', fake_stderr.getvalue())
 
-            # When sys.stderr is None (frozen windowed build), error falls back to .live/worker.log.
             with patch.object(live_transcription, 'write_snapshot', side_effect=PermissionError('locked preview')), \
                  patch('local_whisper.whisper_model', side_effect=RuntimeError('windowed boom')), \
                  patch.object(live_transcription.sys, 'stderr', None):
@@ -232,7 +222,6 @@ class LiveTests(unittest.TestCase):
             private.mkdir()
             heartbeat = private / 'heartbeat'
             heartbeat.touch()
-            # 4 seconds (< 9s!) of 6-channel 16 kHz audible speech on meeting.wav.
             meeting_wav = root / 'meeting.wav'
             with wave.open(str(meeting_wav), 'wb') as audio:
                 audio.setnchannels(6)
@@ -248,7 +237,6 @@ class LiveTests(unittest.TestCase):
 
                 def transcribe(self, samples, **kwargs):
                     decoded_lengths.append(len(samples))
-                    # Unlink heartbeat right after transcribing so run_worker exits cleanly.
                     heartbeat.unlink(missing_ok=True)
                     words = [SimpleNamespace(start=0.5, end=1.5, word='hello')]
                     return [SimpleNamespace(words=words)], None
@@ -272,25 +260,20 @@ class LiveTests(unittest.TestCase):
             now = [1000.0]
             monitor = HeartbeatMonitor(heartbeat, timeout=30.0, clock=lambda: now[0])
             self.assertTrue(monitor.is_alive())
-            # Wall-clock NTP jump: file mtime set 1 hour in the past -> still alive via monotonic clock!
             old_wall = heartbeat.stat().st_mtime - 3600
             os.utime(heartbeat, (old_wall, old_wall))
             now[0] = 1005.0
             self.assertTrue(monitor.is_alive())
-            # Advancing monotonic time without heartbeat change expires after timeout.
             now[0] = 1034.9
             self.assertTrue(monitor.is_alive())
             now[0] = 1035.1
             self.assertFalse(monitor.is_alive())
-            # Touching heartbeat (even jumping mtime backward again!) resets the monotonic deadline.
             even_older = old_wall - 600
             os.utime(heartbeat, (even_older, even_older))
             self.assertTrue(monitor.is_alive())
-            # Sleep/resume grace refreshes deadline only while heartbeat exists.
             now[0] = 1500.0
             self.assertTrue(monitor.reset_grace(now[0]))
             self.assertTrue(monitor.is_alive())
-            # Removing heartbeat immediately marks worker dead, even if reset_grace is called.
             heartbeat.unlink()
             self.assertFalse(monitor.is_alive())
             self.assertFalse(monitor.reset_grace(now[0]))
@@ -301,24 +284,18 @@ class LiveTests(unittest.TestCase):
             heartbeat.touch()
             now = [100.0]
             monitor = HeartbeatMonitor(heartbeat, timeout=30.0, clock=lambda: now[0])
-            # Normal 2s watchdog ticks while awake.
             now[0] = 102.0
             self.assertTrue(monitor.is_alive_with_sleep_grace(update_wake=True))
-            # System sleeps for 60s (> HEARTBEAT_TIMEOUT); main loop wakes BEFORE watchdog!
             now[0] = 162.0
             self.assertTrue(monitor.is_alive_with_sleep_grace(update_wake=False))
-            # Watchdog wakes 1.5s later; grace already granted once.
             now[0] = 163.5
             self.assertTrue(monitor.is_alive_with_sleep_grace(update_wake=True))
-            # If parent actually died while asleep (no heartbeat updates), watchdog ticks every 2s
-            # and expires cleanly after the 30s grace window.
             for step in range(1, 15):
                 now[0] = 163.5 + step * 2.0
                 self.assertTrue(monitor.is_alive_with_sleep_grace(update_wake=True))
-            now[0] = 192.5  # > 30s since resume at 162.0
+            now[0] = 192.5
             self.assertFalse(monitor.is_alive_with_sleep_grace(update_wake=True))
             self.assertFalse(monitor.is_alive_with_sleep_grace(update_wake=False))
-            # If heartbeat is unlinked during a suspend gap, both threads exit immediately.
             now[0] = 300.0
             heartbeat.unlink()
             self.assertFalse(monitor.is_alive_with_sleep_grace(update_wake=False))

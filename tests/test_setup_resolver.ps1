@@ -43,11 +43,9 @@ Assert-Resolution 'C:\Python312\python.exe' 'launcher -3.12'
 $script:responses = @{ 'path-python' = 'C:\Python313\python.exe' }
 Assert-Resolution 'C:\Python313\python.exe' 'launcher -3.12|path-python'
 
-# Other supported launcher versions are considered when PATH is incompatible.
 $script:responses = @{ 'launcher -3.13' = 'C:\Python313\python.exe' }
 Assert-Resolution 'C:\Python313\python.exe' 'launcher -3.12|path-python|launcher -3.13'
 
-# Unsupported older launcher versions (3.10/3.11) must not be selected.
 $script:responses = @{ 'launcher -3.11' = 'C:\Python311\python.exe'; 'launcher -3.10' = 'C:\Python310\python.exe' }
 Assert-Rejected
 

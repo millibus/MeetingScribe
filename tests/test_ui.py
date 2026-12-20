@@ -714,7 +714,6 @@ class SignalUITests(unittest.TestCase):
         manifest_before_worker = dict(self.ui.manifest)
         release.set()
         self._wait_for_event()
-        # Worker thread must NOT mutate UI state before poll() runs on the Tk main thread.
         self.assertEqual(self.ui.manifest, manifest_before_worker)
         self.assertEqual(self.ui.manifest['state'], 'recording')
         self.assertEqual(self.ui.pending_writers, [])
@@ -809,7 +808,6 @@ class SignalUITests(unittest.TestCase):
         folder_b = self.fixture('2026-09-17_other')
         self.ui.load_meeting(folder_b)
         self.ui.transcript = None
-        # Live writer for folder_a stays tracked for close(), but must NOT block retrying folder_b.
         self.assertEqual(self.ui.pending_writers, [writer_a])
         with patch.object(app_module, 'process_meeting', return_value=self.fixture_transcript()) as process:
             self.ui.transcribe()
@@ -819,7 +817,6 @@ class SignalUITests(unittest.TestCase):
             process.assert_called_once()
         self.mocks['showwarning'].assert_not_called()
 
-        # Reloading folder_a while writer_a is still alive still blocks retrying folder_a.
         self.ui.load_meeting(folder_a)
         self.ui.transcript = None
         with patch.object(app_module, 'process_meeting') as process:
@@ -827,7 +824,6 @@ class SignalUITests(unittest.TestCase):
             process.assert_not_called()
         self.mocks['showwarning'].assert_called_once()
 
-        # Once writer_a finishes, folder_a retries cleanly.
         alive[0] = False
         self.mocks['showwarning'].reset_mock()
         with patch.object(app_module, 'process_meeting', return_value=self.fixture_transcript()) as process:
@@ -967,7 +963,6 @@ class SignalUITests(unittest.TestCase):
 
     def test_persist_meeting_title_failed_export_stays_retryable_and_cleans_superseded(self):
         folder = self.load_fixture()
-        # Seed initial exports and raw audio files.
         old_txt, old_docx = app_module.export_transcript(folder, self.ui.transcript)
         mic_wav = folder / 'microphone.wav'
         meet_wav = folder / 'meeting.wav'
@@ -978,7 +973,6 @@ class SignalUITests(unittest.TestCase):
         with patch.object(app_module, 'export_transcript', side_effect=PermissionError('Locked in Word')):
             self.ui.persist_meeting_title()
         self.mocks['showerror'].assert_called_once()
-        # Neither manifest nor transcript title was mutated, so retrying works.
         self.assertEqual(self.ui.manifest['title'], 'Product review')
         self.assertEqual(self.ui.transcript['title'], 'Product review')
         self.assertTrue(old_txt.exists())
@@ -994,7 +988,6 @@ class SignalUITests(unittest.TestCase):
         self.assertTrue(new_docx.exists())
         self.assertFalse(old_txt.exists())
         self.assertFalse(old_docx.exists())
-        # Raw audio and JSON remain intact.
         self.assertTrue(mic_wav.exists())
         self.assertTrue(meet_wav.exists())
         self.assertTrue((folder / 'meeting.json').exists())
@@ -1018,7 +1011,6 @@ class SignalUITests(unittest.TestCase):
         self.mocks['showerror'].assert_called_once()
         self.assertEqual(set(self.meetings.iterdir()), before)
 
-        # If audio bytes were already written before failure, preserve raw audio.
         self.mocks['showerror'].reset_mock()
         created = []
 
@@ -1081,7 +1073,6 @@ class SignalUITests(unittest.TestCase):
                 self.assertEqual(self.ui.tree.get_children(), ('0', '1', '2', '3'))
 
     def test_poll_defers_close_on_stopped_and_done_while_earlier_writers_alive(self):
-        # Case 1: 'stopped' with close_after_audio=True must not destroy or transcribe while an earlier writer is alive.
         folder_a = self.fixture('2026-09-16_a')
         folder_b = self.fixture('2026-09-16_b')
         self.ui.load_meeting(folder_b)
@@ -1104,7 +1095,6 @@ class SignalUITests(unittest.TestCase):
             self.cancel_callbacks()
             destroy.assert_called_once()
 
-        # Case 2: 'done' with close_after_processing=True must defer close until earlier writer finishes.
         self.ui.load_meeting(folder_b)
         alive = [True]
         writer_a = SimpleNamespace(is_alive=lambda: alive[0])
@@ -1133,19 +1123,16 @@ class SignalUITests(unittest.TestCase):
         writer_a = SimpleNamespace(is_alive=lambda: alive_a[0])
         writer_b = SimpleNamespace(is_alive=lambda: alive_b[0])
 
-        # Meeting A stops incomplete -> writer_a registered for folder_a.
         self.ui.load_meeting(folder_a)
         self.ui.events.put(('stop_failed', {'message': 'A incomplete', 'pending_writers': [writer_a], 'folder': folder_a}))
         self.ui.poll()
         self.cancel_callbacks()
 
-        # Meeting B stops incomplete -> writer_b registered for folder_b without losing folder_a ownership.
         self.ui.load_meeting(folder_b)
         self.ui.events.put(('stop_failed', {'message': 'B incomplete', 'pending_writers': [writer_b], 'folder': folder_b}))
         self.ui.poll()
         self.cancel_callbacks()
 
-        # Reloading folder_a must still be blocked by writer_a.
         self.ui.load_meeting(folder_a)
         self.ui.transcript = None
         self.mocks['showwarning'].reset_mock()
@@ -1154,7 +1141,6 @@ class SignalUITests(unittest.TestCase):
             process.assert_not_called()
         self.mocks['showwarning'].assert_called_once()
 
-        # Loading folder_b must still be blocked by writer_b.
         self.ui.load_meeting(folder_b)
         self.ui.transcript = None
         self.mocks['showwarning'].reset_mock()
@@ -1163,7 +1149,6 @@ class SignalUITests(unittest.TestCase):
             process.assert_not_called()
         self.mocks['showwarning'].assert_called_once()
 
-        # Unrelated folder_c is allowed to transcribe while both writer_a and writer_b are alive.
         self.ui.load_meeting(folder_c)
         self.ui.transcript = None
         self.mocks['showwarning'].reset_mock()
@@ -1175,7 +1160,6 @@ class SignalUITests(unittest.TestCase):
             process.assert_called_once()
         self.mocks['showwarning'].assert_not_called()
 
-        # Finishing writer_a unblocks folder_a while folder_b stays blocked by writer_b.
         alive_a[0] = False
         self.ui.load_meeting(folder_a)
         self.ui.transcript = None
@@ -1214,13 +1198,11 @@ class SignalUITests(unittest.TestCase):
             self.assertEqual(self.ui.transcript['names'], {})
 
         self.ui.tree.selection_set('1')
-        # Cancel returns silently without error.
         self.mocks['askstring'].return_value = None
         self.ui.rename()
         self.mocks['showerror'].assert_not_called()
         self.assertEqual(self.ui.transcript['names'], {})
 
-        # Empty, whitespace, overlong, and control characters are rejected.
         for bad_name in ('', '   \t  ', 'A' * 81, 'Alice\x07'):
             with self.subTest(bad_name=repr(bad_name)):
                 self.mocks['showerror'].reset_mock()
@@ -1229,7 +1211,6 @@ class SignalUITests(unittest.TestCase):
                 self.mocks['showerror'].assert_called_once()
                 self.assertEqual(self.ui.transcript['names'], {})
 
-        # Valid name normalized via clean_name().
         self.mocks['showerror'].reset_mock()
         self.mocks['askstring'].return_value = '  Ada   Lovelace  '
         self.ui.rename()

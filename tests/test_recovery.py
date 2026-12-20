@@ -85,17 +85,14 @@ class RecoveryTests(unittest.TestCase):
 
             writer.file._patchheader = count_patch
             silence_buffer_id = id(writer._silence_block)
-            chunk_frames = 640  # 40ms callbacks, 25/sec
+            chunk_frames = 640
             chunk = b'\x10\x00' * (chunk_frames * channels)
-            for i in range(250):  # 10.0 seconds across 250 callbacks
+            for i in range(250):
                 writer.write(i * (chunk_frames / rate), chunk)
-            # Periodic patching avoids per-chunk seek/patch storms (<= 25 vs 250).
             self.assertLessEqual(patch_calls['count'], 25)
-            # Live transcription can read the open WAV without waiting for close().
             window = read_window(path, 0)
             self.assertIsNotNone(window)
             self.assertEqual(window[3:5], (0.0, 8.0))
-            # A 30-second silence gap + next chunk patches the header only once, reusing buffer.
             before_gap_patches = patch_calls['count']
             writer.write(40.0, chunk)
             self.assertEqual(patch_calls['count'] - before_gap_patches, 1)
@@ -118,7 +115,6 @@ class RecoveryTests(unittest.TestCase):
 
             writer.file._patchheader = count_patch
             try:
-                # 1.0s triggers initial patch; trailing 0.2s (< 0.5s) remains unpatched until flush_header().
                 writer.write(0.0, b'\x10\x00' * rate)
                 before_tail = patches['count']
                 writer.write(1.0, b'\x20\x00' * int(0.2 * rate))
@@ -129,14 +125,11 @@ class RecoveryTests(unittest.TestCase):
                 self.assertEqual(patches['count'], before_tail + 1)
                 with wave.open(str(path), 'rb') as audio:
                     self.assertEqual(audio.getnframes(), int(1.2 * rate))
-                # Calling flush_header() again with no new frames is a zero-patch no-op.
                 writer.flush_header()
                 self.assertEqual(patches['count'], before_tail + 1)
             finally:
                 writer.close(1.2)
 
-            # End-to-end via Recorder.start() worker thread (mocked PyAudio):
-            # a short < 0.5s utterance followed by loopback silence flushes on queue.Empty.
             mic_dev = dict(index=1, hostApi=2, name='Mic', isLoopbackDevice=False,
                            maxInputChannels=1, defaultSampleRate=16000)
             out_dev = dict(index=2, hostApi=2, name='Loopback', isLoopbackDevice=True,
@@ -170,7 +163,6 @@ class RecoveryTests(unittest.TestCase):
             with patch.dict(sys.modules, {'pyaudiowpatch': fake_pa}):
                 recorder.start()
             try:
-                # Deliver a 0.3s (< 0.5s HEADER_PATCH_SECONDS) remote utterance, then go silent.
                 frames_300ms = int(0.3 * 16000)
                 callbacks[2](b'\x40\x00' * frames_300ms, frames_300ms, {}, 0)
                 meeting_wav = Path(folder) / 'meeting.wav'
@@ -215,7 +207,6 @@ class RecoveryTests(unittest.TestCase):
             snapshot = recorder.warnings
             self.assertEqual(len(snapshot), 1200)
             snapshot.clear()
-            # Mutating returned snapshot does not alter Recorder's internal warnings.
             self.assertEqual(len(recorder.warnings), 1200)
 
     def test_error_details_saved_without_changing_audio(self):
@@ -275,7 +266,6 @@ class RecoveryTests(unittest.TestCase):
         )
         self.assertNotIn('raw_name', outputs[2])
 
-        # Even if session-local indices shift later, disambiguated selections resolve cleanly.
         shifted = [
             dict(devices_initial[0], index=3),
             dict(devices_initial[1], index=11),
@@ -288,7 +278,6 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(resolve_device(audio, outputs[1], 2)['index'], 14)
         self.assertEqual(resolve_device(audio, outputs[2], 2)['index'], 15)
 
-        # Literal collision with an existing '(#1)' suffix stays collision-free.
         colliding = [
             dict(index=1, hostApi=2, name='Dock', isLoopbackDevice=True, maxInputChannels=2),
             dict(index=2, hostApi=2, name='Dock', isLoopbackDevice=True, maxInputChannels=2),

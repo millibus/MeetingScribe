@@ -104,7 +104,6 @@ def assign_speaker(start, end, turns):
             for seg_start, seg_end in intervals:
                 events.append((seg_start, 1))
                 events.append((seg_end, -1))
-        # Order ends (-1) before starts (+1) at equal timestamps so sequential turns do not overlap.
         events.sort(key=lambda item: (item[0], item[1]))
         active = 0
         prev = start

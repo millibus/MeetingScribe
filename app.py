@@ -104,7 +104,6 @@ class App(SignalShell, tk.Tk):
             self.after(200, lambda: self.apply_capture_privacy(save=False))
 
     def style_titlebar(self):
-        # Standard Windows chrome, with the same dark palette as the workspace.
         if sys.platform != 'win32':
             return
         import ctypes
@@ -221,7 +220,6 @@ class App(SignalShell, tk.Tk):
         if not title or title == self.manifest.get('title'):
             return
         try:
-            # Keep the directory stable while its audio files are open.
             updated_manifest = dict(self.manifest, title=title)
             if self.transcript:
                 old_candidates = []
