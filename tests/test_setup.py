@@ -107,21 +107,18 @@ class SetupInterpreterTests(unittest.TestCase):
             self.assertIn(f"'{pkg}'", probe_code)
         self.assertNotIn('import faster_whisper', probe_code)
 
-        # Missing scipy should exit cleanly with diagnostic naming scipy.
         with patch.object(importlib.util, 'find_spec', side_effect=lambda name: None if name == 'scipy' else object()), \
              patch.object(core, 'models_ready', return_value=True):
             with self.assertRaises(SystemExit) as ctx:
                 exec(compile(probe_code, 'Start MeetingScribe.cmd', 'exec'), {})
             self.assertIn('scipy', str(ctx.exception))
 
-        # Missing models should exit cleanly with diagnostic naming models.
         with patch.object(importlib.util, 'find_spec', return_value=object()), \
              patch.object(core, 'models_ready', return_value=False):
             with self.assertRaises(SystemExit) as ctx:
                 exec(compile(probe_code, 'Start MeetingScribe.cmd', 'exec'), {})
             self.assertIn('models', str(ctx.exception).lower())
 
-        # All specs present and models ready should pass without raising or importing av.
         with patch.object(importlib.util, 'find_spec', return_value=object()), \
              patch.object(core, 'models_ready', return_value=True):
             exec(compile(probe_code, 'Start MeetingScribe.cmd', 'exec'), {})

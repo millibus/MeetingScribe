@@ -89,7 +89,6 @@ class LocalAudioTests(unittest.TestCase):
                 source.seek(0)
                 with self.assertRaises(ValueError):
                     decode_audio(source, sampling_rate=16000, split_stereo=True)
-        # 5.1 surround at 48 kHz resamples cleanly to 16 kHz mono with preserved duration.
         t = np.arange(48000) / 48000
         tone = (0.4 * np.sin(2 * np.pi * 500 * t) * 32767).astype('<i2')
         six_ch = np.repeat(tone[:, None], 6, axis=1)
@@ -100,10 +99,9 @@ class LocalAudioTests(unittest.TestCase):
             decode_audio(wav(b'\x00\x00' * 10, 16000, channels=1), split_stereo=True)
 
     def test_truncated_partial_frame_rejected_by_default_and_recoverable_when_opted_in(self):
-        # 6-channel WAV (12 bytes/frame): 10 frames = 120 bytes payload.
         frames = np.full((10, 6), 8192, dtype='<i2')
         raw_wav = wav(frames.tobytes(), 16000, channels=6).getvalue()
-        partial = raw_wav[:-5]  # 9 complete frames + 7 trailing partial bytes
+        partial = raw_wav[:-5]
         before = hashlib.sha256(partial).hexdigest()
         with self.assertRaises(ValueError):
             decode_audio(io.BytesIO(partial))
@@ -111,7 +109,6 @@ class LocalAudioTests(unittest.TestCase):
         self.assertEqual(len(recovered), 9)
         np.testing.assert_allclose(recovered, np.full(9, 0.25, dtype=np.float32), atol=1e-6)
         self.assertEqual(hashlib.sha256(partial).hexdigest(), before)
-        # Fewer than 1 complete frame or corrupt header must still fail even when allow_truncated=True.
         with self.assertRaises(ValueError):
             decode_audio(io.BytesIO(raw_wav[:44 + 5]), allow_truncated=True)
         with self.assertRaises((ValueError, wave.Error, EOFError)):
@@ -121,10 +118,8 @@ class LocalAudioTests(unittest.TestCase):
         import tempfile
         import tracemalloc
         from pathlib import Path
-        from scipy.signal import resample_poly  # Warm import outside memory measurement.
+        from scipy.signal import resample_poly
         _ = resample_poly
-        # 10 seconds of 48 kHz stereo PCM (~1.92 MB raw); chunked decode avoids holding
-        # raw bytes + stereo float32 + mono float32 simultaneously (which peaked at 4.0x).
         raw_samples = np.zeros((480000, 2), dtype='<i2').tobytes()
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'stereo.wav'

@@ -89,7 +89,6 @@ def read_window(path, cursor, *, flush=False):
                     cursor = max(cursor, available - CHUNK_SECONDS - CONTEXT_SECONDS)
                     end = cursor + CHUNK_SECONDS
                 elif first_nonzero_frame is None:
-                    # Pure zero-padded silence: advance cleanly without latching skipped.
                     cursor = max(cursor, available - CHUNK_SECONDS - CONTEXT_SECONDS)
                     end = cursor + CHUNK_SECONDS
                 else:
@@ -103,12 +102,10 @@ def read_window(path, cursor, *, flush=False):
                             end = available
                             last_frame = params.nframes
                         else:
-                            # Advance past leading zero-padded silence up to speech start.
                             end = first_nonzero - CONTEXT_SECONDS
                             cursor = max(cursor, end - CHUNK_SECONDS)
                             last_frame = first_nonzero_frame
                     else:
-                        # Trailing speech sits at cursor before a long silence gap; preserve it.
                         end = cursor + CHUNK_SECONDS
             elif available < end + CONTEXT_SECONDS:
                 if not flush or available - cursor < MIN_FLUSH_SECONDS:
@@ -248,7 +245,6 @@ class HeartbeatMonitor:
                 return False
             now = self.clock()
             if now - self._last_wake > max_sleep_jump:
-                # System likely resumed from sleep/hibernation; grant one grace window.
                 self._last_sig = sig
                 self._last_seen = now
                 self._last_wake = now
@@ -283,7 +279,7 @@ def run_worker(folder, models):
     def watchdog():
         while not stop_watchdog.wait(WATCHDOG_INTERVAL):
             if not monitor.is_alive_with_sleep_grace(update_wake=True):
-                os._exit(2)  # Parent disappeared; do not leave native inference running.
+                os._exit(2)
 
     threading.Thread(target=watchdog, daemon=True).start()
     try:
@@ -324,7 +320,6 @@ def run_worker(folder, models):
                     continue
                 worked = True
                 params, data, start, commit_start, end, gap = window
-                # Silence bypass: avoid running ASR on genuinely empty tracks.
                 if _has_signal(data):
                     with wave.open(str(chunk_path), 'wb') as audio:
                         audio.setnchannels(params.nchannels)
@@ -362,7 +357,6 @@ def run_worker(folder, models):
                 time.sleep(.5)
     except Exception:
         _log_worker_error(log_path)
-        # Keep runtime exceptions and personal paths out of the visible preview.
         safe_snapshot('Live preview unavailable. Recording continues; transcribe after the meeting.')
         return 1
     finally:
