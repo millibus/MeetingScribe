@@ -48,7 +48,7 @@ IMPORTANT BEHAVIOR
   refresh devices, and start a new recording. Reopen saved meetings to retry processing.
 - Up to three hours per recording, or less at very high sample rates.
 LICENSE, SUPPORT AND UPDATES
-MeetingScribe is available under the MIT License in LICENSE.txt.
+MeetingScribe is available under MIT + No Claude (see LICENSE.txt).
 See PRIVACY-NOTICE.txt for information about your files and network use.
 Report ordinary bugs through GitHub using synthetic examples.
 Close the app, verify the checksum of the newer GitHub release installer, and
