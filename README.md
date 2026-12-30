@@ -35,4 +35,4 @@ Finish recording or processing and close MeetingScribe. For the installed app, d
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the PR workflow, [TESTING.md](docs/TESTING.md) for synthetic tests, and [SECURITY.md](SECURITY.md) for private security reporting. Keep recordings, transcripts, logs and personal paths out of reports.
 
-MeetingScribe source is available under the [MIT License](LICENSE.txt). Dependencies and model files retain their own terms. See the [third-party notices](packaging/THIRD-PARTY-NOTICES.txt).
+MeetingScribe source is available under [MIT + No Claude (see LICENSE.txt)](LICENSE.txt). Dependencies and model files retain their own terms. See the [third-party notices](packaging/THIRD-PARTY-NOTICES.txt).

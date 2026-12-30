@@ -26,4 +26,4 @@ MeetingScribe targets local Windows 11 x64 recording and speaker-labelled Englis
 | Privacy | Accurate storage, recording guidance, diagnostics, retention and network disclosures |
 | Publication | Review the exact tagged artifact and draft release against the [launch checklist](PUBLIC-LAUNCH.md) |
 
-Record date, source commit, artifact hashes, OS and test configuration, exact procedure, outcome and remaining limits. The MIT source license does not resolve third-party payload obligations. The current build recipe uses an unsigned installer.
+Record date, source commit, artifact hashes, OS and test configuration, exact procedure, outcome and remaining limits. The MIT + No Claude (see LICENSE.txt) source license does not resolve third-party payload obligations. The current build recipe uses an unsigned installer.

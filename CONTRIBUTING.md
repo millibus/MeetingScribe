@@ -6,7 +6,7 @@ Use one repository with short-lived feature branches and pull requests into `mai
 
 `main` is the integration branch. Start from current `origin/main` and use a short-lived `feature/`, `fix/`, or `chore/` branch. Inspect existing worktrees before creating one; never reset or remove someone else's work.
 
-Read [current status](docs/CURRENT-STATUS.md) and the [reviewer guide](docs/REVIEWER-GUIDE.md). Contributions follow the project’s [MIT license](LICENSE.txt).
+Read [current status](docs/CURRENT-STATUS.md) and the [reviewer guide](docs/REVIEWER-GUIDE.md). Contributions follow the project’s [MIT + No Claude (see LICENSE.txt)](LICENSE.txt) license.
 
 Create release tags only for reviewed artifacts. Public pushes, merges, installer distribution and repository visibility changes need the owner's authorization; a local documentation review does not authorize them.
 
